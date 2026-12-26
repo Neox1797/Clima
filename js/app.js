@@ -5,11 +5,13 @@ const containerEl = document.getElementById("container");
 const spinnerEl = document.getElementById("spiner");
 const errorAlert = document.getElementById("errorAlert");
 const errorMessage = document.getElementById("errorMessage");
-const weatherIcon = document.getElementById("weatherIcon");
+const weatherHeroIcon = document.getElementById("weatherHeroIcon");
+const dayNightBadge = document.getElementById("dayNightBadge");
 
 const searchForm = document.getElementById("searchForm");
 const cityInput = document.getElementById("cityInput");
 const geoBtn = document.getElementById("geoBtn");
+const quickCities = document.getElementById("quickCities");
 
 const themeToggle = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
@@ -36,10 +38,47 @@ function showError(msg) {
 }
 
 function getDate() {
-  const date = new Date();
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  return `${day}-${month}-${date.getFullYear()}`;
+  return new Date().toLocaleDateString("es-MX", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatUnixTime(unixSeconds, timezoneOffset) {
+  if (!unixSeconds) return "--:--";
+  const date = new Date((unixSeconds + (timezoneOffset || 0)) * 1000);
+  const h = String(date.getUTCHours()).padStart(2, "0");
+  const m = String(date.getUTCMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+function getWeatherVisual(weatherId, iconCode) {
+  const isNight = iconCode?.endsWith("n");
+  if (weatherId >= 200 && weatherId < 300) {
+    return { icon: "bi-cloud-lightning-rain-fill text-warning", bg: "bg-storm" };
+  }
+  if (weatherId >= 300 && weatherId < 600) {
+    return { icon: "bi-cloud-rain-heavy-fill text-info", bg: "bg-rain" };
+  }
+  if (weatherId >= 600 && weatherId < 700) {
+    return { icon: "bi-snow text-info", bg: "bg-snow" };
+  }
+  if (weatherId >= 700 && weatherId < 800) {
+    return { icon: "bi-cloud-fog2-fill text-secondary", bg: "bg-clouds" };
+  }
+  if (weatherId === 800) {
+    return isNight
+      ? { icon: "bi-moon-stars-fill text-warning", bg: "bg-clear-night" }
+      : { icon: "bi-sun-fill text-warning", bg: "bg-clear-day" };
+  }
+  if (weatherId === 801 || weatherId === 802) {
+    return isNight
+      ? { icon: "bi-cloud-moon-fill text-info", bg: "bg-clear-night" }
+      : { icon: "bi-cloud-sun-fill text-warning", bg: "bg-clear-day" };
+  }
+  return { icon: "bi-clouds-fill text-secondary", bg: "bg-clouds" };
 }
 
 function setWeatherData(data) {
@@ -48,13 +87,32 @@ function setWeatherData(data) {
     return;
   }
 
+  const weatherId = data.weather?.[0]?.id ?? 800;
+  const iconCode = data.weather?.[0]?.icon ?? "01d";
+  const isNight = iconCode.endsWith("n");
+  const visual = getWeatherVisual(weatherId, iconCode);
+
+  weatherHeroIcon.className = `bi ${visual.icon}`;
+  document.body.className = `weather-bg ${visual.bg} min-vh-100 d-flex flex-column`;
+  dayNightBadge.innerHTML = isNight
+    ? '<i class="bi bi-moon-stars-fill me-1"></i>Noche'
+    : '<i class="bi bi-sun-fill me-1"></i>Día';
+
+  const minTemp = Math.round(data.main?.temp_min ?? 0);
+  const maxTemp = Math.round(data.main?.temp_max ?? 0);
+
   const weatherData = {
     location: `${data.name}${data.sys?.country ? `, ${data.sys.country}` : ""}`,
     description: data.weather?.[0]?.description || data.weather?.[0]?.main || "—",
+    temperature: Math.round(data.main?.temp ?? 0),
+    feelsLike: Math.round(data.main?.feels_like ?? 0),
     humidity: data.main?.humidity ?? "--",
     pressure: data.main?.pressure ?? "--",
-    temperature: Math.round(data.main?.temp ?? 0),
     wind: Math.round((data.wind?.speed ?? 0) * 3.6),
+    clouds: data.clouds?.all ?? 0,
+    tempRange: `${minTemp}° / ${maxTemp}°`,
+    sunrise: formatUnixTime(data.sys?.sunrise, data.timezone),
+    sunset: formatUnixTime(data.sys?.sunset, data.timezone),
     date: getDate(),
   };
 
@@ -62,11 +120,6 @@ function setWeatherData(data) {
     const el = document.getElementById(key);
     if (el) el.textContent = value;
   });
-
-  const iconCode = data.weather?.[0]?.icon;
-  if (iconCode) {
-    weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
-  }
 
   spinnerEl.classList.add("d-none");
   errorAlert.classList.add("d-none");
@@ -105,7 +158,7 @@ function requestGeolocation() {
   }
   showLoading();
   navigator.geolocation.getCurrentPosition(fetchByCoords, () => {
-    showError("Permiso de ubicación denegado. Busca una ciudad manualmente arriba.");
+    showError("Permiso de ubicación denegado. Elige o busca una ciudad arriba.");
   });
 }
 
@@ -114,6 +167,13 @@ searchForm.addEventListener("submit", (e) => {
   const city = cityInput.value.trim();
   if (!city) return;
   fetchByCity(city);
+});
+
+quickCities.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-city]");
+  if (!btn) return;
+  cityInput.value = btn.dataset.city;
+  fetchByCity(btn.dataset.city);
 });
 
 geoBtn.addEventListener("click", requestGeolocation);

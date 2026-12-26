@@ -20,17 +20,17 @@
     />
     <link href="css/app.css" rel="stylesheet" type="text/css" />
   </head>
-  <body class="bg-body-tertiary min-vh-100 d-flex flex-column">
-    <nav class="navbar border-bottom bg-body sticky-top">
+  <body class="weather-bg bg-default min-vh-100 d-flex flex-column">
+    <nav class="navbar border-bottom glass-nav sticky-top">
       <div class="container">
         <span class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0">
-          <i class="bi bi-cloud-sun-fill text-info"></i>
-          App Clima
+          <i class="bi bi-cloud-sun-fill text-warning fs-4"></i>
+          <span>App Clima</span>
         </span>
         <button
           id="themeToggle"
           type="button"
-          class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1"
+          class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 rounded-pill px-3"
           aria-label="Cambiar tema"
         >
           <i id="themeIcon" class="bi bi-sun-fill"></i>
@@ -41,22 +41,25 @@
 
     <main class="container py-4 py-md-5 flex-grow-1 d-flex align-items-center">
       <div class="row justify-content-center w-100 mx-0">
-        <div class="col-12 col-sm-10 col-md-7 col-lg-5 px-0">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 px-0">
           <!-- Buscador por ciudad -->
-          <form id="searchForm" class="input-group mb-3 shadow-sm">
+          <form id="searchForm" class="input-group input-group-lg mb-2 shadow-sm">
+            <span class="input-group-text glass-input border-end-0">
+              <i class="bi bi-search text-info"></i>
+            </span>
             <input
               id="cityInput"
               type="text"
-              class="form-control"
-              placeholder="Buscar ciudad (ej. Ciudad de México, Madrid)..."
+              class="form-control glass-input border-start-0"
+              placeholder="Buscar ciudad (ej. Monterrey, Madrid)..."
               aria-label="Buscar ciudad"
             />
-            <button class="btn btn-primary" type="submit" title="Buscar">
-              <i class="bi bi-search"></i>
+            <button class="btn btn-primary px-3" type="submit" title="Buscar">
+              <i class="bi bi-arrow-right-short fs-4 lh-1"></i>
             </button>
             <button
               id="geoBtn"
-              class="btn btn-outline-secondary"
+              class="btn btn-outline-info"
               type="button"
               title="Usar mi ubicación"
             >
@@ -64,8 +67,27 @@
             </button>
           </form>
 
+          <!-- Ciudades rápidas -->
+          <div class="d-flex flex-wrap gap-1 mb-3 justify-content-center" id="quickCities">
+            <button type="button" class="btn btn-sm rounded-pill glass-chip" data-city="Ciudad de México">
+              <i class="bi bi-pin-map me-1"></i>CDMX
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill glass-chip" data-city="Madrid">
+              <i class="bi bi-pin-map me-1"></i>Madrid
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill glass-chip" data-city="Bogotá">
+              <i class="bi bi-pin-map me-1"></i>Bogotá
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill glass-chip" data-city="Buenos Aires">
+              <i class="bi bi-pin-map me-1"></i>Buenos Aires
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill glass-chip" data-city="New York">
+              <i class="bi bi-pin-map me-1"></i>New York
+            </button>
+          </div>
+
           <!-- Spinner -->
-          <div id="spiner" class="card border-0 shadow rounded-4 p-5 text-center">
+          <div id="spiner" class="card glass-card border-0 shadow-lg rounded-4 p-5 text-center">
             <div class="d-flex flex-column align-items-center gap-3">
               <div class="spinner-border text-info" role="status" aria-hidden="true"></div>
               <strong class="text-body-secondary">Obteniendo clima...</strong>
@@ -79,53 +101,101 @@
           </div>
 
           <!-- Tarjeta de clima -->
-          <div class="card border-0 shadow rounded-4 overflow-hidden d-none" id="container">
-            <div class="card-header bg-info bg-opacity-10 border-0 text-center py-3">
-              <div class="small text-body-secondary" id="date"></div>
-              <h1 class="h4 fw-bold mb-0 mt-1">
-                <i class="bi bi-geo-alt text-info me-1"></i>
-                <span id="location">—</span>
-              </h1>
-            </div>
-
-            <div class="card-body p-4 text-center">
-              <div class="d-flex align-items-center justify-content-center gap-3 mb-2">
-                <img
-                  id="weatherIcon"
-                  src="img/weather.png"
-                  alt="Icono del clima"
-                  class="weather-img"
-                />
-                <div class="text-start">
-                  <div class="display-4 fw-bold lh-1">
-                    <span id="temperature">--</span>°C
+          <div class="card glass-card border-0 shadow-lg rounded-4 overflow-hidden d-none" id="container">
+            <div class="card-body p-4">
+              <!-- Encabezado ubicación -->
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <h1 class="h4 fw-bold mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-geo-alt-fill text-info"></i>
+                    <span id="location">—</span>
+                  </h1>
+                  <div class="small text-body-secondary d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar3"></i>
+                    <span id="date">—</span>
                   </div>
-                  <div id="description" class="text-body-secondary text-capitalize mt-1">
+                </div>
+                <span id="dayNightBadge" class="badge rounded-pill text-bg-info bg-opacity-25 text-info-emphasis px-3 py-2">
+                  <i class="bi bi-sun me-1"></i>Día
+                </span>
+              </div>
+
+              <!-- Temperatura e icono principal -->
+              <div class="d-flex align-items-center justify-content-center gap-4 my-4 py-2">
+                <div class="weather-hero-icon" aria-hidden="true">
+                  <i id="weatherHeroIcon" class="bi bi-cloud-sun-fill"></i>
+                </div>
+                <div class="text-start">
+                  <div class="display-2 fw-bold lh-1 temp-text">
+                    <span id="temperature">--</span><span class="fs-2 align-top">°C</span>
+                  </div>
+                  <div id="description" class="fs-6 text-body-secondary text-capitalize mt-1">
                     —
                   </div>
                 </div>
               </div>
 
-              <div class="row g-2 mt-3 text-center">
+              <!-- Métricas en grilla 3x2 -->
+              <div class="row g-2 mt-2">
                 <div class="col-4">
-                  <div class="p-2 p-sm-3 rounded-3 bg-body-tertiary">
-                    <i class="bi bi-droplet-fill text-info d-block mb-1"></i>
-                    <div class="small text-body-secondary">Humedad</div>
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-thermometer-half text-warning fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Sensación</div>
+                    <div class="fw-bold"><span id="feelsLike">--</span>°C</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-droplet-fill text-info fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Humedad</div>
                     <div class="fw-bold"><span id="humidity">--</span>%</div>
                   </div>
                 </div>
                 <div class="col-4">
-                  <div class="p-2 p-sm-3 rounded-3 bg-body-tertiary">
-                    <i class="bi bi-speedometer2 text-info d-block mb-1"></i>
-                    <div class="small text-body-secondary">Presión</div>
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-wind text-primary fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Viento</div>
+                    <div class="fw-bold"><span id="wind">--</span> km/h</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-thermometer-high text-danger fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Mín / Máx</div>
+                    <div class="fw-bold"><span id="tempRange">--</span></div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-speedometer2 text-success fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Presión</div>
                     <div class="fw-bold"><span id="pressure">--</span> hPa</div>
                   </div>
                 </div>
                 <div class="col-4">
-                  <div class="p-2 p-sm-3 rounded-3 bg-body-tertiary">
-                    <i class="bi bi-wind text-info d-block mb-1"></i>
-                    <div class="small text-body-secondary">Viento</div>
-                    <div class="fw-bold"><span id="wind">--</span> km/h</div>
+                  <div class="stat-tile rounded-3 p-2 p-sm-3 text-center">
+                    <i class="bi bi-clouds-fill text-secondary fs-5 d-block mb-1"></i>
+                    <div class="stat-label text-body-secondary">Nubes</div>
+                    <div class="fw-bold"><span id="clouds">--</span>%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Amanecer y atardecer -->
+              <div class="d-flex justify-content-around align-items-center stat-tile rounded-3 p-2 mt-2 small">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-sunrise-fill text-warning fs-5"></i>
+                  <div>
+                    <span class="text-body-secondary d-block lh-1">Amanecer</span>
+                    <strong id="sunrise">--:--</strong>
+                  </div>
+                </div>
+                <div class="vr opacity-25"></div>
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-sunset-fill text-danger fs-5"></i>
+                  <div>
+                    <span class="text-body-secondary d-block lh-1">Atardecer</span>
+                    <strong id="sunset">--:--</strong>
                   </div>
                 </div>
               </div>
@@ -134,9 +204,9 @@
                 href="https://openweathermap.org/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-outline-info w-100 mt-4"
+                class="btn btn-outline-info w-100 mt-3 rounded-3"
               >
-                Ver en OpenWeatherMap <i class="bi bi-box-arrow-up-right ms-1"></i>
+                <i class="bi bi-globe2 me-1"></i>Ver en OpenWeatherMap
               </a>
             </div>
           </div>
